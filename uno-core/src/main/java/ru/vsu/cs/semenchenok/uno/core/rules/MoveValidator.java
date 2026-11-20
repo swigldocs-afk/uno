@@ -1,0 +1,67 @@
+package ru.vsu.cs.semenchenok.uno.core.rules;
+
+import ru.vsu.cs.semenchenok.uno.core.model.Card;
+import ru.vsu.cs.semenchenok.uno.core.model.Game;
+import ru.vsu.cs.semenchenok.uno.core.model.Hand;
+import ru.vsu.cs.semenchenok.uno.core.model.Player;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Проверяет ходы по заданному правилу. Само правило подставляется снаружи,
+ * поэтому валидатор не нужно менять, когда правила усложняются.
+ */
+public final class MoveValidator {
+
+    private final PlayRule rule;
+
+    /**
+     * @param rule правило допустимости, например {@link PlayRules#STANDARD}
+     */
+    public MoveValidator(PlayRule rule) {
+        this.rule = Objects.requireNonNull(rule, "rule");
+    }
+
+    /**
+     * @param game состояние партии
+     * @param card карта
+     * @return {@code true}, если карту можно сыграть по правилу (наличие в руке и очередь не проверяются)
+     */
+    public boolean canPlay(Game game, Card card) {
+        return rule.allows(game, card);
+    }
+
+    /**
+     * @param game состояние партии
+     * @param hand рука
+     * @return карты руки, которые можно сыграть, в порядке руки
+     */
+    public List<Card> playableCards(Game game, Hand hand) {
+        return hand.cards().stream().filter(card -> rule.allows(game, card)).toList();
+    }
+
+    /**
+     * Проверяет ход целиком: партия начата, очередь игрока, карта в руке, карта подходит по правилу.
+     *
+     * @param game   состояние партии
+     * @param player игрок, который ходит
+     * @param card   карта, которую он играет
+     * @throws IllegalMoveException если любое из условий нарушено
+     */
+    public void requirePlayable(Game game, Player player, Card card) {
+        if (!game.isStarted()) {
+            throw new IllegalMoveException("Партия не начата");
+        }
+        if (game.currentPlayer() != player) {
+            throw new IllegalMoveException("Сейчас не ход игрока " + player.name());
+        }
+        if (!player.hand().contains(card)) {
+            throw new IllegalMoveException("У игрока " + player.name() + " нет карты " + card);
+        }
+        if (!rule.allows(game, card)) {
+            throw new IllegalMoveException("Карту " + card + " нельзя сыграть на " + game.topCard()
+                    + " (активный цвет " + game.activeColor() + ")");
+        }
+    }
+}
