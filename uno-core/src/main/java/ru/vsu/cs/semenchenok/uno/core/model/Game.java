@@ -1,8 +1,202 @@
 package ru.vsu.cs.semenchenok.uno.core.model;
 
+import ru.vsu.cs.semenchenok.uno.core.effect.Effects;
+import ru.vsu.cs.semenchenok.uno.core.event.GameEvent;
+import ru.vsu.cs.semenchenok.uno.core.event.GameStarted;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+
 /**
- * Состояние и правила партии. Заготовка: наполняется на втором этапе.
- * Класс не выводит ничего в консоль: результатом работы являются состояние и события.
+ * Состояние партии: игроки, колода, сброс, направление, текущий игрок и активный цвет.
+ * <p>
+ * Класс ничего не выводит в консоль. Все случайности берутся из одного генератора,
+ * который передаётся в конструктор, поэтому одно и то же зерно даёт одну и ту же партию.
  */
 public final class Game {
+
+    /** Сколько карт получает каждый игрок при раздаче. */
+    public static final int HAND_SIZE = 7;
+    public static final int MIN_PLAYERS = 2;
+    public static final int MAX_PLAYERS = 10;
+
+    private final List<Player> players;
+    private final Deck deck;
+    private final DiscardPile discardPile = new DiscardPile();
+    private final Random random;
+
+    private Direction direction = Direction.CLOCKWISE;
+    private int currentIndex;
+    private Color activeColor;
+    private boolean started;
+
+    /**
+     * @param players игроки по порядку хода; от 2 до 10, имена различны
+     * @param cards   карты колоды (порядок не важен, при {@link #start()} колода тасуется)
+     * @param random  единственный генератор партии
+     * @throws IllegalArgumentException если игроков слишком мало или много, имена повторяются
+     *                                  или карт не хватает на раздачу и первую карту
+     */
+    public Game(List<Player> players, Collection<Card> cards, Random random) {
+        Objects.requireNonNull(players, "players");
+        Objects.requireNonNull(cards, "cards");
+        this.random = Objects.requireNonNull(random, "random");
+        if (players.size() < MIN_PLAYERS || players.size() > MAX_PLAYERS) {
+            throw new IllegalArgumentException(
+                    "Игроков должно быть от " + MIN_PLAYERS + " до " + MAX_PLAYERS + ": " + players.size());
+        }
+        long distinctNames = players.stream().map(Player::name).distinct().count();
+        if (distinctNames != players.size()) {
+            throw new IllegalArgumentException("Имена игроков должны быть различны");
+        }
+        if (cards.size() < players.size() * HAND_SIZE + 1) {
+            throw new IllegalArgumentException("Карт недостаточно для раздачи: " + cards.size());
+        }
+        this.players = List.copyOf(players);
+        this.deck = new Deck(cards);
+    }
+
+    /**
+     * Начинает партию: тасует колоду, раздаёт по {@value #HAND_SIZE} карт по кругу
+     * и открывает первую карту сброса. Первой открывается обычная числовая карта,
+     * дикие карты и карты с эффектами откладываются и возвращаются в колоду.
+     * Первым ходит игрок с индексом 0.
+     * <p>
+     * Если в колоде не нашлось числовой карты, бросается исключение, и партию после этого использовать нельзя.
+     *
+     * @return события начала партии
+     * @throws IllegalStateException если партия уже начата или нет подходящей стартовой карты
+     */
+    public List<GameEvent> start() {
+        if (started) {
+            throw new IllegalStateException("Партия уже начата");
+        }
+        deck.shuffle(random);
+        for (int round = 0; round < HAND_SIZE; round++) {
+            for (Player player : players) {
+                player.hand().add(deck.draw());
+            }
+        }
+        List<Card> skipped = new ArrayList<>();
+        Card first = null;
+        while (first == null) {
+            if (deck.isEmpty()) {
+                throw new IllegalStateException("В колоде нет числовой карты для начала партии");
+            }
+            Card candidate = deck.draw();
+            if (isPlain(candidate)) {
+                first = candidate;
+            } else {
+                skipped.add(candidate);
+            }
+        }
+        if (!skipped.isEmpty()) {
+            deck.addAll(skipped);
+            deck.shuffle(random);
+        }
+        discardPile.put(first);
+        activeColor = first.color();
+        started = true;
+        return List.of(new GameStarted(
+                players.stream().map(Player::name).toList(), first, currentPlayer().name()));
+    }
+
+    /** Обычная карта: не дикая и без эффекта. */
+    private static boolean isPlain(Card card) {
+        return !card.isWild() && card.kind().effect() == Effects.NONE;
+    }
+
+    /**
+     * @return игроки по порядку хода (неизменяемый список)
+     */
+    public List<Player> players() {
+        return players;
+    }
+
+    /**
+     * @return игрок, чей сейчас ход
+     */
+    public Player currentPlayer() {
+        return players.get(currentIndex);
+    }
+
+    /**
+     * @return игрок, который будет ходить следующим при текущем направлении; ход при этом не передаётся
+     */
+    public Player nextPlayer() {
+        return players.get(indexAfter());
+    }
+
+    /**
+     * Передаёт ход следующему игроку по текущему направлению.
+     *
+     * @return игрок, которому перешёл ход
+     */
+    public Player advance() {
+        currentIndex = indexAfter();
+        return currentPlayer();
+    }
+
+    private int indexAfter() {
+        return Math.floorMod(currentIndex + direction.step(), players.size());
+    }
+
+    public Direction direction() {
+        return direction;
+    }
+
+    /**
+     * Меняет направление хода на противоположное.
+     */
+    public void reverseDirection() {
+        direction = direction.reversed();
+    }
+
+    /**
+     * @return цвет, по которому сейчас нужно играть (после дикой карты это выбранный цвет)
+     */
+    public Color activeColor() {
+        return activeColor;
+    }
+
+    /**
+     * @param color новый активный цвет; обычный цвет, не {@link Color#WILD}
+     * @throws IllegalArgumentException если передан {@link Color#WILD}
+     */
+    public void setActiveColor(Color color) {
+        Objects.requireNonNull(color, "color");
+        if (color.isWild()) {
+            throw new IllegalArgumentException("Активным цветом не может быть WILD");
+        }
+        this.activeColor = color;
+    }
+
+    public Deck deck() {
+        return deck;
+    }
+
+    public DiscardPile discardPile() {
+        return discardPile;
+    }
+
+    /**
+     * @return верхняя карта сброса
+     */
+    public Card topCard() {
+        return discardPile.top();
+    }
+
+    /**
+     * @return генератор партии, чтобы все случайности шли из одного источника
+     */
+    public Random random() {
+        return random;
+    }
+
+    public boolean isStarted() {
+        return started;
+    }
 }
