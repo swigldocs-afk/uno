@@ -1,8 +1,47 @@
 package ru.vsu.cs.semenchenok.uno.core.effect;
 
+import ru.vsu.cs.semenchenok.uno.core.event.GameEvent;
+import ru.vsu.cs.semenchenok.uno.core.model.Player;
+
 /**
- * То, что эффект карты может делать с партией: пропустить ход, развернуть направление,
- * заставить взять карты и т.п. Методы добавим на втором этапе.
+ * То, что эффект карты может делать с партией. Эффект не знает устройства партии,
+ * он только просит контекст выполнить действие.
  */
 public interface EffectContext {
+
+    /**
+     * @return игрок, который сыграл карту
+     */
+    Player player();
+
+    /**
+     * Следующий игрок пропускает ход.
+     */
+    void skipNext();
+
+    /**
+     * Меняет направление хода. В партии на двоих действует как пропуск хода.
+     */
+    void reverseDirection();
+
+    /**
+     * Следующий игрок берёт карты и пропускает ход.
+     *
+     * @param count сколько карт взять
+     */
+    void forceDraw(int count);
+
+    /**
+     * Делает активным цвет, выбранный игроком при розыгрыше карты.
+     *
+     * @throws ru.vsu.cs.semenchenok.uno.core.rules.IllegalMoveException если цвет не выбран или выбран WILD
+     */
+    void chooseColor();
+
+    /**
+     * Добавляет в результат произвольное событие (нужно эффектам новых карт).
+     *
+     * @param event событие
+     */
+    void emit(GameEvent event);
 }

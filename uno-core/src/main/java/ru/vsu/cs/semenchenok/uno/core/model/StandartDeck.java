@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Состав стандартной колоды. Пока только числовые карты, остальные добавим вместе с эффектами.
+ * Состав стандартной колоды
  */
 public final class StandartDeck {
 
@@ -28,4 +28,36 @@ public final class StandartDeck {
         }
         return cards;
     }
+
+    /**
+     * Карты с действиями: в каждом из четырёх цветов по две «пропуск», «разворот» и «возьми две»,
+     * плюс четыре «смена цвета» и четыре «возьми четыре». Всего 32 карты.
+     *
+     * @return новый изменяемый список карт
+     */
+    public static List<Card> actionCards() {
+        List<Card> cards = new ArrayList<>();
+        for (Color color : Color.regularColors()) {
+            for (int copy = 0; copy < 2; copy++) {
+                cards.add(new Card(color, ActionKinds.SKIP));
+                cards.add(new Card(color, ActionKinds.REVERSE));
+                cards.add(new Card(color, ActionKinds.DRAW_TWO));
+            }
+        }
+        for (int copy = 0; copy < 4; copy++) {
+            cards.add(new Card(Color.WILD, ActionKinds.WILD));
+            cards.add(new Card(Color.WILD, ActionKinds.WILD_DRAW_FOUR));
+        }
+        return cards;
+    }
+
+    /**
+     * @return полная колода из 108 карт: числовые и карты с действиями, не перемешанная
+     */
+    public static List<Card> fullDeck() {
+        List<Card> cards = numberCards();
+        cards.addAll(actionCards());
+        return cards;
+    }
+
 }

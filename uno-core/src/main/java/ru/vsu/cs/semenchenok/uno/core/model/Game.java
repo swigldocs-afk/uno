@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+import ru.vsu.cs.semenchenok.uno.core.event.CardsDrawn;
+import ru.vsu.cs.semenchenok.uno.core.event.DeckReshuffled;
+
 /**
  * Состояние партии: игроки, колода, сброс, направление, текущий игрок и активный цвет.
  * <p>
@@ -142,6 +145,66 @@ public final class Game {
 
     private int indexAfter() {
         return Math.floorMod(currentIndex + direction.step(), players.size());
+    }
+
+    /**
+     * @param offset на сколько шагов от текущего игрока смотреть, по текущему направлению
+     * @return игрок на этом расстоянии (0 - текущий)
+     */
+    public Player playerAt(int offset) {
+        return players.get(Math.floorMod(currentIndex + direction.step() * offset, players.size()));
+    }
+
+    /**
+     * Передаёт ход сразу на несколько игроков вперёд (нужно, когда кого-то пропустили).
+     *
+     * @param steps число шагов, не отрицательное
+     * @throws IllegalArgumentException если шагов меньше нуля
+     */
+    public void advanceBy(int steps) {
+        if (steps < 0) {
+            throw new IllegalArgumentException("Число шагов не может быть отрицательным: " + steps);
+        }
+        currentIndex = Math.floorMod(currentIndex + direction.step() * steps, players.size());
+    }
+
+    /**
+     * Выдаёт игроку карты из колоды. Если колода кончилась, сброс (кроме верхней карты) тасуется
+     * и становится новой колодой. Если карт больше нет совсем, выдаётся сколько получилось.
+     *
+     * @param player игрок
+     * @param count  сколько карт нужно
+     * @param events список, в который добавляются события добора и перетасовки
+     * @return сколько карт реально выдано
+     * @throws IllegalArgumentException если {@code count} отрицательный
+     */
+    public int giveCards(Player player, int count, List<GameEvent> events) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Число карт не может быть отрицательным: " + count);
+        }
+        int given = 0;
+        while (given < count) {
+            if (deck.isEmpty() && !refillDeckFromDiscard(events)) {
+                break;
+            }
+            player.hand().add(deck.draw());
+            given++;
+        }
+        if (given > 0) {
+            events.add(new CardsDrawn(player.name(), given));
+        }
+        return given;
+    }
+
+    private boolean refillDeckFromDiscard(List<GameEvent> events) {
+        List<Card> rest = discardPile.takeAllExceptTop();
+        if (rest.isEmpty()) {
+            return false;
+        }
+        deck.addAll(rest);
+        deck.shuffle(random);
+        events.add(new DeckReshuffled(rest.size()));
+        return true;
     }
 
     public Direction direction() {
