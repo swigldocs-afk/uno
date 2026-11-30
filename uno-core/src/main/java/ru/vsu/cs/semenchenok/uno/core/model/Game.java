@@ -36,6 +36,9 @@ public final class Game {
     private Color activeColor;
     private boolean started;
 
+    private boolean finished;
+    private Player winner;
+
     /**
      * @param players игроки по порядку хода; от 2 до 10, имена различны
      * @param cards   карты колоды (порядок не важен, при {@link #start()} колода тасуется)
@@ -257,6 +260,39 @@ public final class Game {
      */
     public Random random() {
         return random;
+    }
+
+    /**
+     * Завершает партию.
+     *
+     * @param winner победитель, игрок этой партии
+     * @throws IllegalStateException    если партия не начата или уже завершена
+     * @throws IllegalArgumentException если игрок не участвует в партии
+     */
+    public void finish(Player winner) {
+        Objects.requireNonNull(winner, "winner");
+        if (!started) {
+            throw new IllegalStateException("Партия не начата");
+        }
+        if (finished) {
+            throw new IllegalStateException("Партия уже завершена");
+        }
+        if (!players.contains(winner)) {
+            throw new IllegalArgumentException("Игрок не участвует в партии: " + winner);
+        }
+        this.winner = winner;
+        this.finished = true;
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    /**
+     * @return победитель или {@code null}, если партия не завершена
+     */
+    public Player winner() {
+        return winner;
     }
 
     public boolean isStarted() {
