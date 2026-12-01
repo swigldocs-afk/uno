@@ -41,8 +41,28 @@ public final class MoveValidator {
         return hand.cards().stream().filter(card -> rule.allows(game, card)).toList();
     }
 
+
     /**
-     * Проверяет ход целиком: партия начата, очередь игрока, карта в руке, карта подходит по правилу.
+     * Проверяет, что игрок вообще может ходить: партия начата, не завершена, сейчас его очередь.
+     *
+     * @param game   состояние партии
+     * @param player игрок
+     * @throws IllegalMoveException если любое из условий нарушено
+     */
+    public void requireTurn(Game game, Player player) {
+        if (!game.isStarted()) {
+            throw new IllegalMoveException("Партия не начата");
+        }
+        if (game.isFinished()) {
+            throw new IllegalMoveException("Партия уже завершена");
+        }
+        if (game.currentPlayer() != player) {
+            throw new IllegalMoveException("Сейчас не ход игрока " + player.name());
+        }
+    }
+
+    /**
+     * Проверяет ход целиком: очередь игрока, карта в руке, карта подходит по правилу.
      *
      * @param game   состояние партии
      * @param player игрок, который ходит
@@ -50,12 +70,7 @@ public final class MoveValidator {
      * @throws IllegalMoveException если любое из условий нарушено
      */
     public void requirePlayable(Game game, Player player, Card card) {
-        if (!game.isStarted()) {
-            throw new IllegalMoveException("Партия не начата");
-        }
-        if (game.currentPlayer() != player) {
-            throw new IllegalMoveException("Сейчас не ход игрока " + player.name());
-        }
+        requireTurn(game, player);
         if (!player.hand().contains(card)) {
             throw new IllegalMoveException("У игрока " + player.name() + " нет карты " + card);
         }
