@@ -14,8 +14,15 @@ public final class PlayRules {
     /** Вид карты совпадает с видом верхней карты сброса (цифра на цифру, пропуск на пропуск и т.д.). */
     public static final PlayRule SAME_KIND = (game, card) -> card.kind().equals(game.topCard().kind());
 
-    /** Стандартное правило: дикая, либо тот же цвет, либо тот же вид. */
-    public static final PlayRule STANDARD = WILD.or(SAME_COLOR).or(SAME_KIND);
+    /** Дикая, либо тот же цвет, либо тот же вид (без учёта штрафа). */
+    public static final PlayRule MATCH = WILD.or(SAME_COLOR).or(SAME_KIND);
+
+    /** Пока есть накопленный штраф, можно играть только карту того же вида, что и верхняя («+2» на «+2»). */
+    public static final PlayRule STACKING = (game, card) ->
+            game.pendingPenalty() == 0 || card.kind().equals(game.topCard().kind());
+
+    /** Стандартное правило: совпадение с учётом накопленного штрафа. */
+    public static final PlayRule STANDARD = MATCH.and(STACKING);
 
     private PlayRules() {
     }

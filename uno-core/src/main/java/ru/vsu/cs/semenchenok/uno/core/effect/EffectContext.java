@@ -36,6 +36,15 @@ public interface EffectContext {
      *
      * @throws ru.vsu.cs.semenchenok.uno.core.rules.IllegalMoveException если цвет не выбран или выбран WILD
      */
+
+    /**
+     * Добавляет карты к накопленному штрафу следующего игрока. Карты выдаются, когда он
+     * не сможет ответить, поэтому ход ему не пропускается.
+     *
+     * @param count на сколько карт увеличить штраф
+     */
+    void stackPenalty(int count);
+
     void chooseColor();
 
     /**

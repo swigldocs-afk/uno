@@ -14,8 +14,8 @@ public final class Effects {
     /** Разворот направления. */
     public static final CardEffect REVERSE = EffectContext::reverseDirection;
 
-    /** «Возьми две». */
-    public static final CardEffect DRAW_TWO = context -> context.forceDraw(2);
+    /** «Возьми две»: копит штраф, который следующий игрок берёт или перекрывает своей «+2». */
+    public static final CardEffect DRAW_TWO = context -> context.stackPenalty(2);
 
     /** Смена цвета. */
     public static final CardEffect WILD_COLOR = EffectContext::chooseColor;

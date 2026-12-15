@@ -88,6 +88,10 @@ public final class PlayCardCommand implements Command {
         events.addAll(context.events());
 
         if (player.hand().isEmpty()) {
+            int pending = game.takePendingPenalty();
+            if (pending > 0) {
+                game.giveCards(game.playerAt(1), pending, events);
+            }
             game.finish(player);
             events.add(new GameFinished(player.name(), Scoring.winnerPoints(game, player)));
             return events;

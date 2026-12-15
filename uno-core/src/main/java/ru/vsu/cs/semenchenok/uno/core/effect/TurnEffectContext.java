@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import ru.vsu.cs.semenchenok.uno.core.event.PenaltyStacked;
 
 /**
  * Контекст эффекта для одного розыгрыша карты. Меняет состояние партии, собирает события
@@ -80,6 +81,12 @@ public final class TurnEffectContext implements EffectContext {
     @Override
     public void emit(GameEvent event) {
         events.add(Objects.requireNonNull(event, "event"));
+    }
+
+    @Override
+    public void stackPenalty(int count) {
+        int total = game.addPendingPenalty(count);
+        events.add(new PenaltyStacked(game.playerAt(skips + 1).name(), total));
     }
 
     /**

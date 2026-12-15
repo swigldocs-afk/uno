@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Команда «нет хода, беру карту». Разрешена только игроку без подходящих карт:
- * он берёт одну карту, и ход переходит дальше. Если карт нет ни в колоде, ни в сбросе,
- * игрок просто пропускает ход.
+ * Команда «нет хода, беру карту». Разрешена только игроку без подходящих карт.
+ * Без штрафа он берёт одну карту, при накопленном штрафе берёт весь штраф. После этого
+ * ход переходит дальше. Если карт нет ни в колоде, ни в сбросе, игрок просто теряет ход.
  */
 public final class DrawCardCommand implements Command {
 
@@ -49,7 +49,8 @@ public final class DrawCardCommand implements Command {
             throw new IllegalMoveException("У игрока " + player.name() + " есть карта для хода, брать нельзя");
         }
         List<GameEvent> events = new ArrayList<>();
-        game.giveCards(player, 1, events);
+        int penalty = game.takePendingPenalty();
+        game.giveCards(player, penalty > 0 ? penalty : 1, events);
         events.add(new TurnPassed(player.name()));
         game.advance();
         return events;

@@ -37,6 +37,7 @@ public final class Game {
     private boolean started;
 
     private boolean finished;
+    private int pendingPenalty;
     private Player winner;
 
     /**
@@ -293,6 +294,39 @@ public final class Game {
      */
     public Player winner() {
         return winner;
+    }
+
+    /**
+     * @return сколько карт должен взять следующий игрок, если не сможет ответить (0, если штрафа нет)
+     */
+    public int pendingPenalty() {
+        return pendingPenalty;
+    }
+
+    /**
+     * Увеличивает накопленный штраф.
+     *
+     * @param count на сколько карт, положительное число
+     * @return новый размер штрафа
+     * @throws IllegalArgumentException если {@code count} не положительный
+     */
+    public int addPendingPenalty(int count) {
+        if (count <= 0) {
+            throw new IllegalArgumentException("Штраф должен быть положительным: " + count);
+        }
+        pendingPenalty += count;
+        return pendingPenalty;
+    }
+
+    /**
+     * Забирает накопленный штраф и обнуляет его.
+     *
+     * @return размер штрафа (0, если его не было)
+     */
+    public int takePendingPenalty() {
+        int taken = pendingPenalty;
+        pendingPenalty = 0;
+        return taken;
     }
 
     public boolean isStarted() {

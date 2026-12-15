@@ -33,6 +33,8 @@ public final class EventPrinter {
             case LastCardPenalty e -> e.player() + " забыл объявить последнюю карту, штраф: " + e.cards();
             case TurnPassed e -> e.player() + " передаёт ход";
             case GameFinished e -> "Партия окончена. Победил " + e.winner() + ", очков: " + e.points();
+            case PenaltyStacked e -> "Штраф копится: " + e.target() + " берёт " + e.total()
+                    + " карт или отвечает «+2»";
             default -> event.toString();
         };
     }
