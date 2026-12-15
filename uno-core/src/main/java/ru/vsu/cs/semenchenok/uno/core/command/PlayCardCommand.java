@@ -14,10 +14,12 @@ import ru.vsu.cs.semenchenok.uno.core.model.Scoring;
 import ru.vsu.cs.semenchenok.uno.core.rules.IllegalMoveException;
 import ru.vsu.cs.semenchenok.uno.core.rules.MoveValidator;
 import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
+import ru.vsu.cs.semenchenok.uno.core.model.Challenge;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
 
 /**
  * Команда «сыграть карту». Все проверки выполняются до изменения состояния,
@@ -92,6 +94,10 @@ public final class PlayCardCommand implements Command {
             if (pending > 0) {
                 game.giveCards(game.playerAt(1), pending, events);
             }
+            Challenge unresolved = game.takeChallenge();
+            if (unresolved != null) {
+                game.giveCards(game.playerAt(1), unresolved.penalty(), events);
+             }
             game.finish(player);
             events.add(new GameFinished(player.name(), Scoring.winnerPoints(game, player)));
             return events;

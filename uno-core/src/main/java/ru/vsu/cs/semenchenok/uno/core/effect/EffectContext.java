@@ -44,6 +44,14 @@ public interface EffectContext {
      * @param count на сколько карт увеличить штраф
      */
     void stackPenalty(int count);
+    /**
+     * Следующий игрок должен принять штраф или оспорить карту (проверить руку игрока).
+     * Карты выдаются при решении, поэтому ход пока не пропускается.
+     *
+     * @param penalty сколько карт грозит взять
+     */
+    void offerChallenge(int penalty);
+
 
     void chooseColor();
 

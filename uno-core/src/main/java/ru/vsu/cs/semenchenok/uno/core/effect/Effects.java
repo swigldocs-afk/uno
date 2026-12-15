@@ -20,8 +20,8 @@ public final class Effects {
     /** Смена цвета. */
     public static final CardEffect WILD_COLOR = EffectContext::chooseColor;
 
-    /** «Возьми четыре»: смена цвета и затем взять четыре. */
-    public static final CardEffect WILD_DRAW_FOUR = WILD_COLOR.andThen(context -> context.forceDraw(4));
+    /** «Возьми четыре»: смена цвета, затем следующий игрок берёт 4 или оспаривает карту. */
+    public static final CardEffect WILD_DRAW_FOUR = WILD_COLOR.andThen(context -> context.offerChallenge(4));
 
     private Effects() {
     }

@@ -5,6 +5,7 @@ import ru.vsu.cs.semenchenok.uno.core.model.Direction;
 
 import java.io.PrintStream;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Превращает события партии в строки для консоли.
@@ -35,6 +36,12 @@ public final class EventPrinter {
             case GameFinished e -> "Партия окончена. Победил " + e.winner() + ", очков: " + e.points();
             case PenaltyStacked e -> "Штраф копится: " + e.target() + " берёт " + e.total()
                     + " карт или отвечает «+2»";
+            case ChallengeOffered e -> e.challenged() + " сыграл «+4». " + e.target()
+                    + " может оспорить или взять карт: " + e.penalty();
+            case ChallengeDeclined e -> e.player() + " не оспаривает";
+            case ChallengeResolved e -> e.challenger() + " оспаривает. Рука " + e.challenged() + ": "
+                    + e.revealedHand().stream().map(Texts::card).collect(Collectors.joining(", "))
+                    + (e.successful() ? ". Оспаривание верное" : ". Оспаривание неверное");
             default -> event.toString();
         };
     }

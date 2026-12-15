@@ -10,6 +10,8 @@ import ru.vsu.cs.semenchenok.uno.core.model.Game;
 import ru.vsu.cs.semenchenok.uno.core.model.Player;
 import ru.vsu.cs.semenchenok.uno.core.rules.MoveValidator;
 import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
+import ru.vsu.cs.semenchenok.uno.core.command.ChallengeCommand;
+import ru.vsu.cs.semenchenok.uno.core.model.Challenge;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -35,6 +37,9 @@ public final class HumanController implements PlayerController {
 
     @Override
     public Command chooseMove(Game game, Player player) {
+        if (game.pendingChallenge() != null) {
+            return askChallenge(game, player);
+        }
         out.println();
         out.println("Ваш ход, " + player.name() + ". На сбросе: " + Texts.card(game.topCard())
                 + ", активный цвет: " + Texts.color(game.activeColor()));
@@ -96,6 +101,16 @@ public final class HumanController implements PlayerController {
             }
             out.println("Введите число от 1 до " + colors.size() + ".");
         }
+    }
+
+    private Command askChallenge(Game game, Player player) {
+        Challenge challenge = game.pendingChallenge();
+        out.println();
+        out.println(challenge.player().name() + " сыграл «+4», цвет: " + Texts.color(game.activeColor())
+                + ". Вам грозит взять карт: " + challenge.penalty());
+        boolean challenging = askYesNo(
+                "Оспорить? Если у него был прежний цвет, карты берёт он, иначе вы берёте на 2 больше (д/н): ");
+        return challenging ? ChallengeCommand.challenge(player) : ChallengeCommand.decline(player);
     }
 
     private boolean askYesNo(String question) {

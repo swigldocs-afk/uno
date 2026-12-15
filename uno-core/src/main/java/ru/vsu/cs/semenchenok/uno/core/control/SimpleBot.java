@@ -9,6 +9,7 @@ import ru.vsu.cs.semenchenok.uno.core.model.Game;
 import ru.vsu.cs.semenchenok.uno.core.model.Player;
 import ru.vsu.cs.semenchenok.uno.core.rules.MoveValidator;
 import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
+import ru.vsu.cs.semenchenok.uno.core.command.ChallengeCommand;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -38,6 +39,9 @@ public final class SimpleBot implements PlayerController {
 
     @Override
     public Command chooseMove(Game game, Player player) {
+        if (game.pendingChallenge() != null) {
+            return ChallengeCommand.decline(player);
+        }
         Optional<Card> choice = validator.playableCards(game, player.hand()).stream()
                 .min(Comparator.comparing(Card::isWild));
         if (choice.isEmpty()) {

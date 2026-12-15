@@ -49,7 +49,7 @@ public final class MoveValidator {
      * @param player игрок
      * @throws IllegalMoveException если любое из условий нарушено
      */
-    public void requireTurn(Game game, Player player) {
+    private void requireBasicTurn(Game game, Player player) {
         if (!game.isStarted()) {
             throw new IllegalMoveException("Партия не начата");
         }
@@ -61,6 +61,33 @@ public final class MoveValidator {
         }
     }
 
+    /**
+     * Проверяет, что игрок может ходить: партия идёт, его очередь и нет оспаривания, ждущего решения.
+     *
+     * @param game   состояние партии
+     * @param player игрок
+     * @throws IllegalMoveException если любое из условий нарушено
+     */
+    public void requireTurn(Game game, Player player) {
+        requireBasicTurn(game, player);
+        if (game.pendingChallenge() != null) {
+            throw new IllegalMoveException("Сначала нужно принять «+4» или оспорить её");
+        }
+    }
+
+    /**
+     * Проверяет, что игрок должен решить, оспаривать ли «+4».
+     *
+     * @param game   состояние партии
+     * @param player игрок
+     * @throws IllegalMoveException если партия не идёт, не очередь игрока или оспаривать нечего
+     */
+    public void requireChallengeTurn(Game game, Player player) {
+        requireBasicTurn(game, player);
+        if (game.pendingChallenge() == null) {
+            throw new IllegalMoveException("Оспаривать нечего");
+        }
+    }
     /**
      * Проверяет ход целиком: очередь игрока, карта в руке, карта подходит по правилу.
      *

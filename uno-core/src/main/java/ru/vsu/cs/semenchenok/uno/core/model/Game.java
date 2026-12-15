@@ -38,6 +38,7 @@ public final class Game {
 
     private boolean finished;
     private int pendingPenalty;
+    private Challenge pendingChallenge;
     private Player winner;
 
     /**
@@ -326,6 +327,38 @@ public final class Game {
     public int takePendingPenalty() {
         int taken = pendingPenalty;
         pendingPenalty = 0;
+        return taken;
+    }
+
+    /**
+     * @return оспаривание, ожидающее решения следующего игрока, или {@code null}, если его нет
+     */
+    public Challenge pendingChallenge() {
+        return pendingChallenge;
+    }
+
+    /**
+     * Открывает оспаривание: следующий игрок должен принять решение.
+     *
+     * @param challenge описание оспариваемой карты
+     * @throws IllegalStateException если предыдущее оспаривание ещё не разрешено
+     */
+    public void openChallenge(Challenge challenge) {
+        Objects.requireNonNull(challenge, "challenge");
+        if (pendingChallenge != null) {
+            throw new IllegalStateException("Предыдущее оспаривание ещё не разрешено");
+        }
+        pendingChallenge = challenge;
+    }
+
+    /**
+     * Забирает ожидающее оспаривание и снимает его.
+     *
+     * @return оспаривание или {@code null}, если его не было
+     */
+    public Challenge takeChallenge() {
+        Challenge taken = pendingChallenge;
+        pendingChallenge = null;
         return taken;
     }
 

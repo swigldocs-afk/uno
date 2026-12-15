@@ -14,6 +14,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import ru.vsu.cs.semenchenok.uno.core.event.PenaltyStacked;
+import ru.vsu.cs.semenchenok.uno.core.event.ChallengeOffered;
+import ru.vsu.cs.semenchenok.uno.core.model.Challenge;
 
 /**
  * Контекст эффекта для одного розыгрыша карты. Меняет состояние партии, собирает события
@@ -29,6 +31,7 @@ public final class TurnEffectContext implements EffectContext {
     private final Color chosenColor;
     private final List<GameEvent> events = new ArrayList<>();
     private int skips;
+    private final Color previousColor;
 
     /**
      * @param game        партия
@@ -39,6 +42,7 @@ public final class TurnEffectContext implements EffectContext {
         this.game = Objects.requireNonNull(game, "game");
         this.player = Objects.requireNonNull(player, "player");
         this.chosenColor = chosenColor;
+        this.previousColor = game.activeColor();
     }
 
     @Override
@@ -87,6 +91,12 @@ public final class TurnEffectContext implements EffectContext {
     public void stackPenalty(int count) {
         int total = game.addPendingPenalty(count);
         events.add(new PenaltyStacked(game.playerAt(skips + 1).name(), total));
+    }
+
+    @Override
+    public void offerChallenge(int penalty) {
+        game.openChallenge(new Challenge(player, previousColor, List.copyOf(player.hand().cards()), penalty));
+        events.add(new ChallengeOffered(game.playerAt(skips + 1).name(), player.name(), penalty));
     }
 
     /**
