@@ -2,6 +2,7 @@ package ru.vsu.cs.semenchenok.uno.core.effect;
 
 import ru.vsu.cs.semenchenok.uno.core.event.GameEvent;
 import ru.vsu.cs.semenchenok.uno.core.model.Player;
+import ru.vsu.cs.semenchenok.uno.core.model.Game;
 
 /**
  * То, что эффект карты может делать с партией. Эффект не знает устройства партии,
@@ -54,6 +55,13 @@ public interface EffectContext {
 
 
     void chooseColor();
+    /**
+     * Партия, в которой играется карта. Нужна эффектам новых карт, которым требуется больше,
+     * чем умеют готовые методы контекста (например, обмен картами с другим игроком).
+     *
+     * @return партия
+     */
+    Game game();
 
     /**
      * Добавляет в результат произвольное событие (нужно эффектам новых карт).

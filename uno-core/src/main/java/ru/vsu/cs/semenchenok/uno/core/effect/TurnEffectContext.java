@@ -106,6 +106,11 @@ public final class TurnEffectContext implements EffectContext {
         return skips;
     }
 
+    @Override
+    public Game game() {
+        return game;
+    }
+
     /**
      * @return события, накопленные эффектом (неизменяемый вид)
      */
