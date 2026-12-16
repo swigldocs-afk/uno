@@ -42,6 +42,7 @@ public final class EventPrinter {
             case ChallengeResolved e -> e.challenger() + " оспаривает. Рука " + e.challenged() + ": "
                     + e.revealedHand().stream().map(Texts::card).collect(Collectors.joining(", "))
                     + (e.successful() ? ". Оспаривание верное" : ". Оспаривание неверное");
+            case HandsSwapped e -> e.player() + " меняется картами с " + e.other();
             default -> event.toString();
         };
     }

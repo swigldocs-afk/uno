@@ -3,10 +3,8 @@ package ru.vsu.cs.semenchenok.uno.cli;
 import ru.vsu.cs.semenchenok.uno.core.control.GameRunner;
 import ru.vsu.cs.semenchenok.uno.core.control.PlayerController;
 import ru.vsu.cs.semenchenok.uno.core.control.SimpleBot;
-import ru.vsu.cs.semenchenok.uno.core.model.Game;
-import ru.vsu.cs.semenchenok.uno.core.model.Player;
-import ru.vsu.cs.semenchenok.uno.core.model.Scoring;
-import ru.vsu.cs.semenchenok.uno.core.model.StandartDeck;
+import ru.vsu.cs.semenchenok.uno.core.extra.SwapHandsCard;
+import ru.vsu.cs.semenchenok.uno.core.model.*;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -35,7 +33,7 @@ public final class Main {
         List<Player> players = new ArrayList<>();
         Map<Player, PlayerController> controllers = new LinkedHashMap<>();
         if (human) {
-            Player you = new Player("Вы");
+            Player you = new Player("Пользователь");
             players.add(you);
             controllers.put(you, new HumanController(
                     new BufferedReader(new InputStreamReader(System.in)), System.out));
@@ -47,7 +45,9 @@ public final class Main {
             controllers.put(bot, new SimpleBot());
         }
 
-        Game game = new Game(players, StandartDeck.fullDeck(), new Random(seed));
+        List<Card> deck = StandartDeck.fullDeck();
+        deck.addAll(SwapHandsCard.cards(2));
+        Game game = new Game(players, deck, new Random(seed));
         new GameRunner(game, controllers, EventPrinter.printingTo(System.out)).run();
 
         System.out.println("Очки в руках в конце партии:");
