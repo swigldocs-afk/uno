@@ -15,10 +15,13 @@ import ru.vsu.cs.semenchenok.uno.core.rules.IllegalMoveException;
 import ru.vsu.cs.semenchenok.uno.core.rules.MoveValidator;
 import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
 import ru.vsu.cs.semenchenok.uno.core.model.Challenge;
+import ru.vsu.cs.semenchenok.uno.core.journal.Move;
+import ru.vsu.cs.semenchenok.uno.core.journal.MoveType;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
 
 
 /**
@@ -64,6 +67,11 @@ public final class PlayCardCommand implements Command {
      */
     public PlayCardCommand(Player player, Card card, Color chosenColor, boolean declaresLastCard) {
         this(STANDARD, player, card, chosenColor, declaresLastCard);
+    }
+
+    @Override
+    public Move toMove() {
+        return new Move(player.name(), MoveType.PLAY, card, chosenColor, declaresLastCard);
     }
 
     @Override

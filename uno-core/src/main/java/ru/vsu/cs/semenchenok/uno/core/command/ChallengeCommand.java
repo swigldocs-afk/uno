@@ -12,7 +12,8 @@ import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
+import ru.vsu.cs.semenchenok.uno.core.journal.Move;
+import ru.vsu.cs.semenchenok.uno.core.journal.MoveType;
 /**
  * Решение игрока по сыгранной «+4»: принять штраф или оспорить карту.
  * <ul>
@@ -36,6 +37,10 @@ public final class ChallengeCommand implements Command {
         this.challenging = challenging;
     }
 
+    @Override
+    public Move toMove() {
+        return new Move(player.name(), challenging ? MoveType.CHALLENGE : MoveType.DECLINE, null, null, false);
+    }
     /**
      * @param player игрок, который оспаривает
      * @return команда «оспорить»

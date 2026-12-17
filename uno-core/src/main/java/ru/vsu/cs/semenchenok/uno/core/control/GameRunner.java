@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
-
+import ru.vsu.cs.semenchenok.uno.core.journal.Move;
 /**
  * Прогоняет партию до конца: спрашивает у контроллера текущего игрока команду, выполняет её
  * и передаёт события слушателю (паттерн «Наблюдатель»). Сам ничего не печатает.
@@ -23,6 +23,7 @@ public final class GameRunner {
     private final Game game;
     private final Map<Player, PlayerController> controllers;
     private final Consumer<GameEvent> listener;
+    private final List<Move> moves = new ArrayList<>();
 
     /**
      * @param game        партия (начатая или нет)
@@ -59,10 +60,20 @@ public final class GameRunner {
             }
             Player current = game.currentPlayer();
             Command command = controllers.get(current).chooseMove(game, current);
-            publish(command.execute(game), all);
+            List<GameEvent> events = command.execute(game);
+            moves.add(command.toMove());
+            publish(events, all);
         }
         return List.copyOf(all);
     }
+
+    /**
+     * @return успешно выполненные ходы по порядку (для журнала партии)
+     */
+    public List<Move> moves() {
+        return List.copyOf(moves);
+    }
+
 
     private void publish(List<GameEvent> events, List<GameEvent> all) {
         for (GameEvent event : events) {

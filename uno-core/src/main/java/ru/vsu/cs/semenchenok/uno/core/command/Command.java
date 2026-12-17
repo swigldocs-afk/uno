@@ -4,6 +4,7 @@ import ru.vsu.cs.semenchenok.uno.core.event.GameEvent;
 import ru.vsu.cs.semenchenok.uno.core.model.Game;
 
 import java.util.List;
+import ru.vsu.cs.semenchenok.uno.core.journal.Move;
 
 /**
  * Паттерн «Команда»: действие игрока как объект.
@@ -19,4 +20,8 @@ public interface Command {
      * @throws IllegalStateException если действие недопустимо
      */
     List<GameEvent> execute(Game game);
+    /**
+     * @return описание команды для журнала, по которому её можно собрать заново
+     */
+    Move toMove();
 }

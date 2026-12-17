@@ -7,6 +7,8 @@ import ru.vsu.cs.semenchenok.uno.core.model.Player;
 import ru.vsu.cs.semenchenok.uno.core.rules.IllegalMoveException;
 import ru.vsu.cs.semenchenok.uno.core.rules.MoveValidator;
 import ru.vsu.cs.semenchenok.uno.core.rules.PlayRules;
+import ru.vsu.cs.semenchenok.uno.core.journal.Move;
+import ru.vsu.cs.semenchenok.uno.core.journal.MoveType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +26,10 @@ public final class DrawCardCommand implements Command {
     private final MoveValidator validator;
     private final Player player;
 
+    @Override
+    public Move toMove() {
+        return new Move(player.name(), MoveType.DRAW, null, null, false);
+    }
     /**
      * @param validator проверка допустимости хода
      * @param player    игрок
