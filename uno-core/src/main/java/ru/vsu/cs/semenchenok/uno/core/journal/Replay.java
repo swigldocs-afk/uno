@@ -10,7 +10,7 @@ import ru.vsu.cs.semenchenok.uno.core.model.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import ru.vsu.cs.semenchenok.uno.core.random.SeededRandom;
 
 /**
  * Повтор партии из журнала: создаёт партию с тем же зерном и колодой и выполняет ходы по порядку.
@@ -53,7 +53,7 @@ public final class Replay {
             throw new IllegalArgumentException("Число ходов вне диапазона: " + moveCount);
         }
         List<Player> players = journal.playerNames().stream().map(Player::new).toList();
-        Game game = new Game(players, journal.deck(), new Random(journal.seed()));
+        Game game = new Game(players, journal.deck(), new SeededRandom(journal.seed()));
         List<GameEvent> events = new ArrayList<>(game.start());
         for (Move move : journal.moves().subList(0, moveCount)) {
             events.addAll(toCommand(game, move).execute(game));

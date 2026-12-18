@@ -66,7 +66,57 @@ public final class Game {
         this.players = List.copyOf(players);
         this.deck = new Deck(cards);
     }
-
+    /**
+     * Восстанавливает партию из сохранённого состояния. Раздачу не повторяет.
+     *
+     * @param players        игроки с уже заполненными руками, по порядку хода
+     * @param deckCards      колода от нижней карты к верхней
+     * @param discardCards   сброс от нижней карты к верхней
+     * @param random         генератор в нужном состоянии
+     * @param direction      направление
+     * @param currentIndex   индекс игрока, чей ход
+     * @param activeColor    активный цвет (до начала партии {@code null})
+     * @param started        партия начата
+     * @param finished       партия завершена
+     * @param winner         победитель или {@code null}
+     * @param pendingPenalty накопленный штраф
+     * @param challenge      ожидающее оспаривание или {@code null}
+     * @return партия в сохранённом состоянии
+     * @throws IllegalArgumentException если данные противоречивы
+     */
+    public static Game restore(List<Player> players, List<Card> deckCards, List<Card> discardCards,
+                               Random random, Direction direction, int currentIndex, Color activeColor,
+                               boolean started, boolean finished, Player winner,
+                               int pendingPenalty, Challenge challenge) {
+        Objects.requireNonNull(players, "players");
+        Objects.requireNonNull(direction, "direction");
+        if (players.size() < MIN_PLAYERS || players.size() > MAX_PLAYERS) {
+            throw new IllegalArgumentException("Игроков должно быть от " + MIN_PLAYERS + " до " + MAX_PLAYERS);
+        }
+        if (players.stream().map(Player::name).distinct().count() != players.size()) {
+            throw new IllegalArgumentException("Имена игроков должны быть различны");
+        }
+        if (currentIndex < 0 || currentIndex >= players.size()) {
+            throw new IllegalArgumentException("Индекс текущего игрока вне диапазона: " + currentIndex);
+        }
+        if (winner != null && !players.contains(winner)) {
+            throw new IllegalArgumentException("Победитель не участвует в партии");
+        }
+        if (pendingPenalty < 0) {
+            throw new IllegalArgumentException("Штраф не может быть отрицательным: " + pendingPenalty);
+        }
+        Game game = new Game(players, new Deck(deckCards), Objects.requireNonNull(random, "random"));
+        game.direction = direction;
+        game.currentIndex = currentIndex;
+        game.activeColor = activeColor;
+        game.started = started;
+        game.finished = finished;
+        game.winner = winner;
+        game.pendingPenalty = pendingPenalty;
+        game.pendingChallenge = challenge;
+        discardCards.forEach(game.discardPile::put);
+        return game;
+    }
     /**
      * Начинает партию: тасует колоду, раздаёт по {@value #HAND_SIZE} карт по кругу
      * и открывает первую карту сброса. Первой открывается обычная числовая карта,

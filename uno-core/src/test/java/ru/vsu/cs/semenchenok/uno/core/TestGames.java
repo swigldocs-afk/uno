@@ -1,6 +1,7 @@
 package ru.vsu.cs.semenchenok.uno.core;
 
 import ru.vsu.cs.semenchenok.uno.core.model.*;
+import ru.vsu.cs.semenchenok.uno.core.random.SeededRandom;
 
 import java.util.List;
 import java.util.Random;
@@ -22,7 +23,7 @@ public final class TestGames {
     public static Game newGame(int playerCount, long seed) {
         List<Player> players = IntStream.rangeClosed(1, playerCount)
                 .mapToObj(i -> new Player("P" + i)).toList();
-        return new Game(players, StandartDeck.fullDeck(), new Random(seed));
+        return new Game(players, StandartDeck.fullDeck(), new SeededRandom(seed));
     }
 
     /** Начатая партия с зерном 1. Ходит P1. */
