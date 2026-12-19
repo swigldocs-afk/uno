@@ -158,8 +158,7 @@ public final class Game {
         discardPile.put(first);
         activeColor = first.color();
         started = true;
-        return List.of(new GameStarted(
-                players.stream().map(Player::name).toList(), first, currentPlayer().name()));
+        return List.of(new GameStarted(players.stream().map(Player::name).toList(), first, currentPlayer().name()));
     }
 
     /** Обычная карта: не дикая и без эффекта. */
