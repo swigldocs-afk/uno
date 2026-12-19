@@ -1,56 +1,88 @@
 package ru.vsu.cs.semenchenok.uno.cli;
 
-import ru.vsu.cs.semenchenok.uno.core.control.GameRunner;
-import ru.vsu.cs.semenchenok.uno.core.control.PlayerController;
-import ru.vsu.cs.semenchenok.uno.core.control.SimpleBot;
-import ru.vsu.cs.semenchenok.uno.core.extra.SwapHandsCard;
-import ru.vsu.cs.semenchenok.uno.core.model.*;
+import ru.vsu.cs.semenchenok.uno.core.stats.ParallelSeriesRunner;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
- * Консольное приложение. Запуск: {@code Main [зерно] [human]}.
- * Без аргументов играют четыре бота с зерном 42. Слово {@code human} сажает за стол человека.
+ * Консольное приложение. Режимы:
+ * <pre>
+ * play [зерно] [human]
+ * replay &lt;журнал&gt; [ходов]
+ * snapshot &lt;журнал&gt; &lt;ходов&gt; &lt;файл&gt;
+ * resume &lt;файл&gt;
+ * tournament [партий] [зерно] [потоков]
+ * </pre>
+ * Без аргументов играют четыре бота с зерном 42. Если первый аргумент число, это режим play.
  */
 public final class Main {
 
-    private static final int PLAYERS = 4;
+    private static final Path DEFAULT_JOURNAL = Path.of("last-game.json");
+    private static final String USAGE = """
+            Режимы: play [зерно] [human] | replay <журнал> [ходов] | snapshot <журнал> <ходов> <файл>
+                    | resume <файл> | tournament [партий] [зерно] [потоков]""";
 
     private Main() {
     }
 
     public static void main(String[] args) {
-        long seed = args.length > 0 ? Long.parseLong(args[0]) : 42L;
-        boolean human = args.length > 1 && args[1].equalsIgnoreCase("human");
-        System.out.println("Зерно: " + seed);
-
-        List<Player> players = new ArrayList<>();
-        Map<Player, PlayerController> controllers = new LinkedHashMap<>();
-        if (human) {
-            Player you = new Player("Пользователь");
-            players.add(you);
-            controllers.put(you, new HumanController(
-                    new BufferedReader(new InputStreamReader(System.in)), System.out));
+        try {
+            run(args, new BufferedReader(new InputStreamReader(System.in)), System.out);
+        } catch (IllegalArgumentException | IllegalStateException | UncheckedIOException e) {
+            System.err.println("Ошибка: " + e.getMessage());
+            System.exit(1);
         }
-        int botNumber = 1;
-        while (players.size() < PLAYERS) {
-            Player bot = new Player("Бот" + botNumber++);
-            players.add(bot);
-            controllers.put(bot, new SimpleBot());
+    }
+
+    static void run(String[] args, BufferedReader in, PrintStream out) {
+        String mode = "play";
+        String[] rest = args;
+        if (args.length > 0 && !isNumber(args[0])) {
+            mode = args[0];
+            rest = Arrays.copyOfRange(args, 1, args.length);
         }
+        switch (mode) {
+            case "play" -> Commands.play(longArg(rest, 0, 42L),
+                    rest.length > 1 && "human".equalsIgnoreCase(rest[1]), in, out, DEFAULT_JOURNAL);
+            case "replay" -> {
+                requireArgs(rest, 1);
+                Commands.replay(Path.of(rest[0]), rest.length > 1 ? Integer.valueOf(rest[1]) : null, out);
+            }
+            case "snapshot" -> {
+                requireArgs(rest, 3);
+                Commands.snapshot(Path.of(rest[0]), Integer.parseInt(rest[1]), Path.of(rest[2]), out);
+            }
+            case "resume" -> {
+                requireArgs(rest, 1);
+                Commands.resume(Path.of(rest[0]), out);
+            }
+            case "tournament" -> Commands.tournament((int) longArg(rest, 0, 1000L), longArg(rest, 1, 1L),
+                    (int) longArg(rest, 2, ParallelSeriesRunner.defaultThreads()), out);
+            default -> throw new IllegalArgumentException("Неизвестный режим: " + mode + "\n" + USAGE);
+        }
+    }
 
-        List<Card> deck = StandartDeck.fullDeck();
-        deck.addAll(SwapHandsCard.cards(2));
-        Game game = new Game(players, deck, new Random(seed));
-        new GameRunner(game, controllers, EventPrinter.printingTo(System.out)).run();
+    private static boolean isNumber(String text) {
+        try {
+            Long.parseLong(text);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
 
-        System.out.println("Очки в руках в конце партии:");
-        Scoring.handPoints(game).forEach((name, points) -> System.out.println("  " + name + ": " + points));
+    private static long longArg(String[] args, int index, long fallback) {
+        return args.length > index ? Long.parseLong(args[index]) : fallback;
+    }
+
+    private static void requireArgs(String[] args, int count) {
+        if (args.length < count) {
+            throw new IllegalArgumentException("Не хватает аргументов.\n" + USAGE);
+        }
     }
 }

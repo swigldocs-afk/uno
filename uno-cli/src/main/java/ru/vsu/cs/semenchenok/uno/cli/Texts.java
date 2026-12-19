@@ -15,7 +15,9 @@ public final class Texts {
             "reverse", "разворот",
             "draw2", "+2",
             "wild", "смена цвета",
-            "wild4", "+4");
+            "wild4", "+4",
+            "wild4", "+4",
+            "swap", "обмен руками");
 
     private Texts() {
     }
