@@ -105,7 +105,7 @@ public final class Game {
         if (pendingPenalty < 0) {
             throw new IllegalArgumentException("Штраф не может быть отрицательным: " + pendingPenalty);
         }
-        Game game = new Game(players, new Deck(deckCards), Objects.requireNonNull(random, "random"));
+        Game game = new Game(players, new Deck(deckCards).cards(), Objects.requireNonNull(random, "random"));
         game.direction = direction;
         game.currentIndex = currentIndex;
         game.activeColor = activeColor;
